@@ -23,7 +23,6 @@
  extern "C" {
 #endif
 
-//#include "../Middlewares/Third_Party/FatFs/src/ff.h"
 #include "ff.h"
 #include "ff_gen_drv.h"
 #include "sd_diskio.h" /* defines SD_Driver as external */

@@ -21,7 +21,8 @@ uint32_t buttonPressed[NUM_BUTTONS];
 
 void setLED_1(int onOff)
 {
-   if (onOff)
+   /*
+	if (onOff)
    {
 	   HAL_GPIO_WritePin(GPIOB, GPIO_PIN_15, GPIO_PIN_SET);
    }
@@ -29,11 +30,13 @@ void setLED_1(int onOff)
    {
 	   HAL_GPIO_WritePin(GPIOB, GPIO_PIN_15, GPIO_PIN_RESET);
    }
+   */
 }
 
 void setLED_USB(int onOff)
 {
-   if (onOff)
+   /*
+	if (onOff)
    {
 	   HAL_GPIO_WritePin(GPIOC, GPIO_PIN_6, GPIO_PIN_SET);
    }
@@ -41,11 +44,13 @@ void setLED_USB(int onOff)
    {
 	   HAL_GPIO_WritePin(GPIOC, GPIO_PIN_6, GPIO_PIN_RESET);
    }
+   */
 }
 
 void setLED_2(int onOff)
 {
-   if (onOff)
+   /*
+	if (onOff)
    {
 	   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_8, GPIO_PIN_SET);
    }
@@ -53,11 +58,13 @@ void setLED_2(int onOff)
    {
 	   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_8, GPIO_PIN_RESET);
    }
+   */
 }
 
 void setLED_A(int onOff)
 {
-   if (onOff)
+   /*
+	if (onOff)
    {
 	   HAL_GPIO_WritePin(GPIOD, GPIO_PIN_12, GPIO_PIN_SET);
    }
@@ -65,12 +72,14 @@ void setLED_A(int onOff)
    {
 	   HAL_GPIO_WritePin(GPIOD, GPIO_PIN_12, GPIO_PIN_RESET);
    }
+   */
 }
 
 
 void setLED_B(int onOff)
 {
-   if (onOff)
+   /*
+	if (onOff)
    {
 	   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_SET);
    }
@@ -78,26 +87,15 @@ void setLED_B(int onOff)
    {
 	   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_RESET);
    }
+   */
 }
 
-
-void setLED_leftout_clip(int onOff)
-{
-   if (onOff)
-   {
-	   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_SET);
-   }
-   else
-   {
-	   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_RESET);
-   }
-}
 
 
 
 void processButtons(void)
 {
-
+/*
     //buttonValues[0] =!(GPIOB->IDR & GPIO_PIN_13);//edit
     buttonValues[1] =!(GPIOG->IDR & GPIO_PIN_7);//left
     buttonValues[2] =!(GPIOG->IDR & GPIO_PIN_6);//right
@@ -130,7 +128,7 @@ void processButtons(void)
     {
     	//legato vs retrig modes
     	retrigMode = !retrigMode;
-    	setLED_B(retrigMode);
+    	//setLED_B(retrigMode);
     	buttonPressed[6] = 0;
     }
 
@@ -150,5 +148,5 @@ void processButtons(void)
     	buttonPressed[1] = 0;
     }
 
-
+*/
 }

@@ -93,7 +93,7 @@ extern volatile uint32_t presetWaitingToParse;
 #define CYCLE_COUNT_END2 cycleCountVals[2][1] = DWT->CYCCNT - cycleCountVals[2][0];
 #define CYCLE_COUNT_END3 {if (!cycleCountVals[3][2]){cycleCountVals[3][1] = DWT->CYCCNT - cycleCountVals[3][0];} else {cycleCountVals[3][1] = -1;}}
 extern tFullPresetStateWithNameAndNumberUnion presetBuffer;
-#define MAX_NUM_PRESETS 64
+#define MAX_NUM_PRESETS 20 //CHANGE ME
 extern float midiKeyDivisor;
 extern float midiKeySubtractor;
 extern uint8_t effectsActive[4];
@@ -130,6 +130,28 @@ typedef enum _presetArraySectionState
     mappingSection = 4,
     presetEndSection = 5,
 } presetArraySectionState;
+
+enum SPIMessage
+{
+	Blank = 0,
+	ReceivingMIDI,
+	ReceivingTuning,
+	LoadingPreset,
+	LoadingTuning,
+	ReceivingPreset =  253
+};
+typedef struct cStack {
+    uint8_t buffer[64][3];
+    int8_t writeCnt;
+    int8_t readCnt;
+    int8_t size;
+} cStack;
+extern cStack midiStack;
+
+void cStack_init(cStack* stack);
+int cStack_size(cStack* stack);
+void cStack_push(cStack* stack, uint8_t val, uint8_t val1, uint8_t val2);
+void cStack_pop(cStack* stack, uint8_t* output);
 
 void CycleCounterTrackMinAndMax( int whichCount);
 void CycleCounterAddToAverage( int);

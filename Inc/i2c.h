@@ -34,7 +34,6 @@ extern DMA_HandleTypeDef hdma_i2c2_tx;
 
 extern I2C_HandleTypeDef hi2c2;
 
-
 /* USER CODE BEGIN Private defines */
 
 /* USER CODE END Private defines */

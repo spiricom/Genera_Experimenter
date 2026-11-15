@@ -26,9 +26,8 @@
 #include "rng.h"
 #include "sai.h"
 #include "sdmmc.h"
+#include "spi.h"
 #include "tim.h"
-#include "usart.h"
-#include "usb_host.h"
 #include "gpio.h"
 #include "fmc.h"
 
@@ -38,10 +37,11 @@
 #include "leaf.h"
 #include "audiostream.h"
 #include "eeprom.h"
-#include "MIDI_application.h"
+//#include "MIDI_application.h"
 #include "synth.h"
 #include "oled.h"
 #include "mapping.h"
+#include "string.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -69,6 +69,9 @@ FLASH_OBProgramInitTypeDef OBInit;
 uint16_t VarDataTab = 0;
 uint16_t VarValue = 0;
 
+
+cStack midiStack;
+
 #define SYSEX_BUFFER_SIZE 8192
 
 tFullPresetStateWithNameAndNumberUnion presetBuffer;
@@ -86,6 +89,8 @@ uint32_t masterTimer = 0;
 uint32_t newSysexStart = 0;
 uint32_t prevLastParseCall = 0;
 uint32_t lastParseCall = 0;
+
+uint32_t whichPresetToSendName = 0;
 
 uint32_t sysexReset = 1;
 uint32_t sysexMessageStartPointsWritePosition = 0;
@@ -140,7 +145,10 @@ FILINFO fno;
 FIL fdst;
 DIR dir;
 
-
+#define SPI_BUFFER_SIZE 64
+#define SPI_FRAME_SIZE 32
+uint8_t SPI_TX[SPI_BUFFER_SIZE] __ATTR_RAM_D2_DMA;
+uint8_t SPI_RX[SPI_BUFFER_SIZE] __ATTR_RAM_D2_DMA;
 uint8_t sysexBuffer[SYSEX_BUFFER_SIZE];
 uint32_t sysexPointer = 0;
 //uint8_t buffer[SYSEX_BUFFER_SIZE] __ATTR_RAM_D2;
@@ -193,8 +201,6 @@ uint_fast8_t pedalTicked[10];
 void SystemClock_Config(void);
 void PeriphCommonClock_Config(void);
 static void MPU_Config(void);
-void MX_USB_HOST_Process(void);
-
 /* USER CODE BEGIN PFP */
 void MPU_Conf(void);
 void SDRAM_Initialization_sequence(void);
@@ -333,9 +339,8 @@ int main(void)
   MX_FATFS_Init();
   MX_SAI1_Init();
   MX_RNG_Init();
-  MX_USB_HOST_Init();
   MX_TIM4_Init();
-  MX_USART6_UART_Init();
+  MX_SPI5_Init();
   /* USER CODE BEGIN 2 */
   /// it seems we need to enable caching after setting up the USB Host Controller -
   // otherwise turning on -o3 optimization causes unreliable behavior where it's not set up correctly and never reaches the USB interrupt for connection
@@ -346,11 +351,6 @@ int main(void)
   SCB_EnableDCache();
 
 
-  //HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
-  //HAL_TIM_PWM_Start(&htim4, TIM_CHANNEL_1);
-  //HAL_TIM_PWM_Start(&htim4, TIM_CHANNEL_2);
-  //HAL_TIM_PWM_Start(&htim4, TIM_CHANNEL_3);
-  //HAL_Delay(1);
   // Emulated EEPROM Init
   HAL_FLASH_Unlock();
   if( EE_Init() != EE_OK)
@@ -392,16 +392,9 @@ int main(void)
   {
 	  prevKnobByte[i] = 256;//to give a clearly wrong value for the knobs to see when they haven't been initialized with real 0-255 numbers yet
   }
-  /*
-  for (int i = 0; i < 4096; i++)
-    {
-  	  //buffer[i] = 0;
-    }
-*/
 
-    //LEAF_generate_table_skew_non_sym(resTable, 0.01f, 10.0f, 0.5f, SCALE_TABLE_SIZE);
-    //LEAF_generate_table_skew_non_sym(envTimeTable, 0.0f, 20000.0f, 4000.0f, SCALE_TABLE_SIZE);
-    //LEAF_generate_table_skew_non_sym(lfoRateTable, 0.0f, 30.0f, 2.0f, SCALE_TABLE_SIZE);
+
+
     HAL_Delay(10);
 
 
@@ -418,18 +411,31 @@ int main(void)
   presetNumberToLoad = currentPreset;
   presetWaitingToLoad = 1;
 
-  OLED_init(&hi2c2, 0); // 1 for plug on bottom, 0 for plug on top orientation
-
-  OLED_writePreset();
-
   audioInit(&hi2c2, &hsai_BlockA1, &hsai_BlockB1);
 
+  HAL_Delay(10);
+
+  int counter = 0;
+  for (int i = 0; i < SPI_BUFFER_SIZE; i++)
+  {
+	  SPI_TX[i] = counter;
+	  SPI_RX[i] = counter++;
+  }
+
+   HAL_SPI_TransmitReceive_DMA(&hspi5, SPI_TX, SPI_RX, SPI_BUFFER_SIZE);
+
+   //signal that SPI is ready for communication from the brain
+   HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_SET);
+   HAL_GPIO_WritePin(GPIOB, GPIO_PIN_1, GPIO_PIN_SET);
+
+  /*
   for (int i = 0; i < UART_BUFFER_SIZE; i++)
   {
 	  UART_buffer[i] = 0;
   }
+  */
   //HAL_UARTEx_ReceiveToIdle_DMA(&huart6,UART_buffer,UART_BUFFER_SIZE);
-  HAL_UART_Receive_DMA(&huart6,UART_buffer,UART_BUFFER_SIZE);
+  //HAL_UART_Receive_DMA(&huart6,UART_buffer,UART_BUFFER_SIZE);
 
   /* USER CODE END 2 */
 
@@ -439,10 +445,9 @@ int main(void)
   {
 	//HAL_Delay(10);
 
-	MIDI_Application();
+	//MIDI_Application();
 
     /* USER CODE END WHILE */
-    MX_USB_HOST_Process();
 
     /* USER CODE BEGIN 3 */
 
@@ -471,13 +476,6 @@ int main(void)
     {
     	//parseSingleMappingChange();
     }
-
-
-    OLED_process();
-	if ((hi2c2.State == HAL_I2C_STATE_READY) && (OLED_changed))
-	{
-	  OLED_draw();
-	}
 
   }
   /* USER CODE END 3 */
@@ -948,12 +946,12 @@ void getPresetNamesFromSDCard(void)
 					finalString[2] = charBuf[1];
 					finalString[1] = charBuf[0];
 					finalString[0] = '0';
-					strcat(finalString, "*.ebp");
+					strcat(finalString, "*.esp");
 				}
 
 				else
 				{
-					strcat(charBuf, "*.ebp");
+					strcat(charBuf, "*.esp");
 					strcpy(finalString, charBuf);
 				}
 
@@ -966,6 +964,11 @@ void getPresetNamesFromSDCard(void)
 					{
 						f_read(&SDFile, &presetBuffer.bytes, f_size(&SDFile), &bytesRead);
 						f_close(&SDFile);
+						//14-byte name
+						for (int j = 0; j < 14; j++)
+						{
+							presetNamesArray[i][j] = presetBuffer.data.name[j];
+						}
 						/*
 						uint16_t bufferIndex = 0;
 						//skip the first 4 bytes if there is a version number stored in the preset
@@ -1082,7 +1085,7 @@ static int checkForSDCardPreset(uint8_t numberToLoad)
 		prevPreset = numberToLoad;
 		currentPreset = numberToLoad;
 	}
-	OLED_writePreset();
+	//OLED_writePreset();
 	diskBusy = 0;
 	checkCount = DWT->CYCCNT - tempCountCheck;
 	__enable_irq();
@@ -1250,39 +1253,6 @@ void  parsePreset(int size, int presetNumber)
 	//turn off the volume while changing parameters
 	//HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_RESET);
 
-#if 0
-
-	volatile uint32_t tempCountParse = DWT->CYCCNT;
-	uint16_t presetVersionNumber = 0;
-	currentPresetSize = size;
-	 __disable_irq();
-	 presetReady = 0;
-	 for (int i = 0; i < AUDIO_BUFFER_SIZE; i++)
-	 {
-		 audioOutBuffer[i] = 0;
-	 }
-	audioMasterLevel = 0.0f;
-	//osc params
-
-
-//do stuff
-
-	presetWaitingToParse = 0;
-	audioMasterLevel = 1.0f;
-	oscToTick = NUM_OSC;
-	overSampled = 1;
-	changeOversampling(overSampled);
-	//currentPreset = presetNumberToWrite;
-	OLED_writePreset();
-
-	parseCount = DWT->CYCCNT - tempCountParse;
-	__enable_irq();
-	presetReady = 1;
-	//HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, GPIO_PIN_SET);
-	diskBusy = 0;
-	//receivingI2C = 0;
-#endif
-
 }
 
 
@@ -1341,190 +1311,10 @@ void parseSysexPreset()
 		}
 	}
 	currentPreset = presetNumberToWrite;
-	OLED_writePreset();
+	//OLED_writePreset();
 	presetWaitingToWrite = eightBitSize;
 	//presetWaitingToParse = 1;
 	//parseFullPreset();
-
-#if 0
-	parsingSysex = 1;
-	presetReady = 0;
-	uint32_t messageStart = sysexMessageStartPoints[sysexMessageStartPointsReadPosition];
-	uint32_t messageEnd = sysexMessageStartPoints[(sysexMessageStartPointsReadPosition + 1) & 255];
-	sysexMessageStartPointsReadPosition = (sysexMessageStartPointsReadPosition + 1) & 255;
-	sysexReadPointer = messageStart;
-
-    if (sysexBuffer[sysexReadPointer & sysexPointerMask] == 0)
-    {
-    	sysexParseInProgress = 1; // set a flag that we've started a sysex preset transfer. May take multiple sysex parse calls on the chunks to complete
-        currentFloat = 0;
-        presetArraySection = presetNameSection;
-        presetNumberToWrite = sysexBuffer[(sysexReadPointer+1) & sysexPointerMask];
-        buffer[0] = sysexBuffer[(sysexReadPointer+2) & sysexPointerMask];
-        buffer[1] = sysexBuffer[(sysexReadPointer+3) & sysexPointerMask];
-        buffer[2] = sysexBuffer[(sysexReadPointer+4) & sysexPointerMask];
-        buffer[3] = sysexBuffer[(sysexReadPointer+5) & sysexPointerMask];
-
-        union breakFloat theVal;
-        uint32_t i = 6;
-        sysexReadPointer = i + sysexReadPointer;
-        uint8_t stoppingPoint = PRESET_NAME_LENGTH_IN_BYTES+i;
-        for (; i < stoppingPoint; i++)
-        {
-        	buffer[i-2] = sysexBuffer[sysexReadPointer & sysexPointerMask] & 127; // pass on the first 14 elements as 8-bit bytes (they are the chars for the name string)
-            presetNamesArray[presetNumberToWrite][i-6] = sysexBuffer[sysexReadPointer & sysexPointerMask] & 127;
-            sysexReadPointer++;
-        }
-
-        presetArraySection = macroNamesSection;
-
-
-        for (int j = 0; j < (NUM_MACROS); j++)
-        {
-            for (int k = 0; k < MACRO_NAME_LENGTH_IN_BYTES; k++)
-            {
-            	buffer[i-2] = sysexBuffer[sysexReadPointer & sysexPointerMask] & 127; // pass on the first 14 elements as 8-bit bytes (they are the chars for the name string)
-                macroNamesArray[presetNumberToWrite][j][k] = sysexBuffer[sysexReadPointer & sysexPointerMask] & 127; // pass on the first 14 elements as 8-bit bytes (they are the chars for the name string)
-                i++;
-                sysexReadPointer++;
-            }
-        }
-        for (int j = 0; j < NUM_CONTROLS; j++)
-        {
-            for (int k = 0; k < CONTROL_NAME_LENGTH_IN_BYTES; k++)
-            {
-            	buffer[i-2] = sysexBuffer[sysexReadPointer & sysexPointerMask] & 127; // pass on the first 14 elements as 8-bit bytes (they are the chars for the name string)
-            	macroNamesArray[presetNumberToWrite][j+8][k] = sysexBuffer[sysexReadPointer & sysexPointerMask] & 127; // pass on the first 14 elements as 8-bit bytes (they are the chars for the name string)
-                 i++;
-                sysexReadPointer++;
-            }
-        }
-
-        uint16_t valsStart = 4 + PRESET_NAME_LENGTH_IN_BYTES + (MACRO_NAME_LENGTH_IN_BYTES * NUM_MACROS) + (CONTROL_NAME_LENGTH_IN_BYTES * NUM_CONTROLS);
-
-        presetArraySection = initialValsSection;
-
-        for (; sysexReadPointer < (messageEnd); sysexReadPointer = (sysexReadPointer+5))
-        {
-            theVal.u32 = 0;
-            theVal.u32 |= ((sysexBuffer[sysexReadPointer & sysexPointerMask ] &15) << 28);
-            theVal.u32 |= (sysexBuffer[(sysexReadPointer+1) & sysexPointerMask] << 21);
-            theVal.u32 |= (sysexBuffer[(sysexReadPointer+2) & sysexPointerMask] << 14);
-            theVal.u32 |= (sysexBuffer[(sysexReadPointer+3) & sysexPointerMask] << 7);
-            theVal.u32 |= (sysexBuffer[(sysexReadPointer+4) & sysexPointerMask] & 127);
-            myTestVal = theVal.f;
-            if (presetArraySection == initialValsSection)
-            {
-
-                if (currentFloat == 0)
-                {
-                    valsCount = (uint16_t) theVal.f;
-                    buffer[valsStart + currentFloat++] = valsCount >> 8;
-                    buffer[valsStart + currentFloat++] = valsCount & 0xff;
-                }
-                else if (currentFloat < ((valsCount+1)*2))
-                {
-                    uint16_t intVal = (uint16_t)(theVal.f * 65535.0f);
-                    buffer[valsStart + currentFloat++] = intVal >> 8;
-                    buffer[valsStart + currentFloat++] = intVal & 0xff;
-                }
-                else if (currentFloat == ((valsCount+1)*2))
-                {
-                    valCheck = theVal.f;
-                    if ((valCheck < -1.5f) && (valCheck > -2.5f))
-                    {
-                    	buffer[valsStart + currentFloat++] = 0xef;
-                    	buffer[valsStart + currentFloat++] = 0xef;
-                        presetArraySection = mapCountNextSection;
-                        mapCount = 0;
-                    }
-                    else
-                    {
-                        //error state
-                    	sysexParseError++;
-                    	parsingSysex = 0;
-                    }
-                }
-            }
-            else if (presetArraySection == mapCountNextSection)
-            {
-                mapCountExpectation = (uint16_t)theVal.f;
-                buffer[valsStart + currentFloat++] = mapCountExpectation >> 8;
-                buffer[valsStart + currentFloat++] = mapCountExpectation & 0xff;
-                presetArraySection = mappingSection;
-                numMappings = 0;
-            }
-            else if (presetArraySection == mappingSection)
-            {
-                // this is the order
-                // source (int), target (int), scalarSource (arrives as -1.0f if no scalar, send as 255 if no scalar)(int), range (float -1.0 to 1.0), slot# (in uint8_t)
-                if (numMappings < mapCountExpectation)
-                {
-                    if ((mapCount % 5) == 0)
-                    {
-                    	buffer[valsStart + currentFloat++] = (uint8_t)theVal.f;
-                    }
-                    else if  (mapCount % 5 == 1)
-                    {
-                    	buffer[valsStart + currentFloat++] = (uint8_t)theVal.f;
-                    }
-                    else if (mapCount % 5 == 2) //check if the scalar source is -1 (if so send 255 instead of a valid source number)
-                    {
-                        if (theVal.f < 0.0f)
-                        {
-                        	buffer[valsStart + currentFloat++] = 0xff;
-                        }
-                        else
-                        {
-                        	buffer[valsStart + currentFloat++] = (uint8_t)theVal.f;
-                        }
-                    }
-                    else if (mapCount % 5 == 3)
-                    {
-                        int16_t intVal = (int16_t)(theVal.f * 32767.0f); //keep it signed to allow negative numbers
-                        buffer[valsStart + currentFloat++] = intVal >> 8;
-                        buffer[valsStart + currentFloat++] = intVal & 0xff;
-
-                    }
-                    else
-                    {
-                    	buffer[valsStart + currentFloat++] = (uint8_t)theVal.f;
-                        numMappings++;
-                    }
-                    mapCount++;
-                }
-
-
-                else
-                {
-                    //mapcount ended
-                    if ((theVal.f < -2.5f) && (theVal.f > -3.5f))
-                    {
-                    	buffer[valsStart + currentFloat++] = 0xfe;
-                    	buffer[valsStart + currentFloat++] = 0xfe;
-                        presetArraySection = presetEndSection;
-                        parsingSysex = 0;
-                        presetWaitingToWrite = valsStart + currentFloat;
-                        presetWaitingToParse = valsStart + currentFloat;
-                        parseThatMF = 0;
-                        //prese = presetNumberToWrite;
-                        //messageArraySize = valsStart + currentFloat;
-                    }
-                    else
-                    {
-                        //error state
-                    	sysexParseError++;
-                       // sysexPointer = 0;
-                        parsingSysex = 0;
-                        parseThatMF = 0;
-
-                    }
-                }
-            }
-
-        }
-    }
-#endif
 
 }
 
@@ -1608,109 +1398,7 @@ uint32_t uartParseCount = 0;
 
 void UART_buffer_parse(uint32_t offset)
 {
-#if 0
-	for (int i = 0; i < size; i++)
-	{
 
-		sysexBuffer[(sysexWritePointer++) & sysexPointerMask] = UART_buffer[currentUARTBufferPos++ & UART_BUFFER_MASK];
-
-		uint32_t offset = currentUARTBufferPos++ & UART_BUFFER_MASK;
-#endif
-#if 0
-		if (receivingSysex)
-		{
-
-			if (UART_buffer[offset] < 128)
-			{
-				sysexBuffer[(sysexWritePointer++) & sysexPointerMask] = UART_buffer[offset];
-				lastBufferStuff = masterTimer;
-				sysexReset = 0;
-			}
-			else
-			{
-				if (UART_buffer[offset] == 0xf7)
-				{
-					receivingSysex = 0;
-					lastEndReceive = masterTimer;
-
-					//parseSysex();
-					return;
-				 }
-			}
-		}
-
-		else if (newSysexStart)
-		{
-			if (!parsingSysex)
-			{
-				if (UART_buffer[offset] == 126) // special message saying that sysex multi-chunk transmission is finished. Parse it!
-				{
-
-					switch (sysexBuffer[sysexMessageStartPoints[sysexMessageStartPointsWritePosition] & sysexPointerMask])
-					{
-						case 0://new preset
-							parseThatMF = 1;
-							parsingSysex = 1;
-							break;
-						case 3: //real-time parameter change
-							waitingToParseSingleParameterChange = 1;
-							break;
-						case 4: //real-time mapping change
-							waitingToParseSingleMappingChange = 1;
-							break;
-						default:
-							break;
-					}
-
-
-					prevLastParseCall = lastParseCall;
-					lastParseCall = masterTimer;
-					sysexReset = 1;
-
-					sysexMessageStartPointsWritePosition = (sysexMessageStartPointsWritePosition + 1) & 255;
-					sysexMessageStartPoints[sysexMessageStartPointsWritePosition] = sysexWritePointer;
-					newSysexStart = 0;
-					//sysexPointer = 0;
-				}
-				else
-				{
-					if (sysexHeaderCount == 2) //first byte after start byte
-					{
-
-						if (UART_buffer[offset] == 0 || UART_buffer[offset] == 1 || UART_buffer[offset] == 2 || UART_buffer[offset] == 3 || UART_buffer[offset] == 4)
-						{
-							// if this is the first chunk, put in the first and second elements (following chunks need this data stripped until the final message gets sent)
-							prevLastBufferBegin[0] = lastBufferBegin[0];
-							prevLastBufferBegin[1] = lastBufferBegin[1];
-							lastBufferBegin[0] = masterTimer;
-							lastBufferBegin[1] = UART_buffer[offset];
-						}
-					}
-					//only store the two header bytes in the first chonk of a multi-chonk transmission
-					// if this is the first sysex chunk of a multi-chonk transmission
-					if ((sysexReset == 1) && (sysexHeaderCount > 0))
-					{
-						sysexBuffer[sysexWritePointer++ & sysexPointerMask] = UART_buffer[offset];
-					}
-					sysexHeaderCount--;
-					//if you got past the first two bytes after the start byte, start just filling the buffer
-					if (sysexHeaderCount == 0)
-					{
-						receivingSysex = 1;
-						newSysexStart = 0;
-					}
-				}
-
-
-			}
-		}
-
-		else if (UART_buffer[offset] == 0xf0) //got a start byte
-		{
-			newSysexStart = 1;
-			sysexHeaderCount = 2; //how many header bytes will follow (save them in first chonk and drop the ones in following chonks)
-		}
-#endif
 	if (receivingSysex)
 	{
 
@@ -1742,41 +1430,217 @@ void UART_buffer_parse(uint32_t offset)
 
 }
 
-volatile uint32_t sizeComingIn = 0;
-volatile uint32_t sizeMinusPosition = 0;
-void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
+
+
+void __ATTR_ITCMRAM handleSPI (uint8_t offset)
 {
+	//interruptChecker = 1;
+	// if the first number is a 1 then it's a midi note/ctrl/bend message
+
+
+
+	if (SPI_RX[offset] == ReceivingMIDI)
+	{
+
+		 uint8_t currentByte = 1;
+
+		 while ((SPI_RX[currentByte+offset] != 0) && ((currentByte) < SPI_FRAME_SIZE))
+		 {
+			 cStack_push(&midiStack,SPI_RX[currentByte+offset],SPI_RX[currentByte+offset+1],SPI_RX[currentByte+offset+2]);
+			 currentByte = currentByte+3;
+		 }
+		 //HAL_GPIO_WritePin(GPIOC, GPIO_PIN_7, GPIO_PIN_SET);
+	}
+
+
+	else if (SPI_RX[offset] == LoadingPreset)
+	{
+		uint8_t loadNumber = SPI_RX[offset+1];
+		if (loadNumber < MAX_NUM_PRESETS)
+		{
+			presetNumberToLoad = loadNumber;
+			whichPresetToSendName = loadNumber;
+			presetWaitingToLoad = 1;
+		}
+	}
+	// if the first number is a 253 then it's a preset write
+	else if (SPI_RX[offset] == ReceivingPreset)
+	{
+		//got a new preset to write to memory
+		 //HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_7);
+
+
+		 for (int i = 1; i < SPI_FRAME_SIZE; i++)
+		 {
+			 if (SPI_RX[offset + i] < 128)
+			{
+				sysexBuffer[(sysexWritePointer++) & sysexPointerMask] = SPI_RX[offset + i];
+				lastBufferStuff = masterTimer;
+				sysexReset = 0;
+			}
+			else
+			{
+				if (SPI_RX[offset + i] == 0xf7)
+				{
+					receivingSysex = 0;
+					lastEndReceive = masterTimer;
+
+					parseSysexPreset();
+					return;
+				 }
+			}
+
+
+
+		 }
+
+	}
 #if 0
-	HAL_UART_RxEventTypeTypeDef eventTypeUART = HAL_UARTEx_GetRxEventType(huart);
-	sizeComingIn = Size;
-	sizeMinusPosition = (Size - currentUARTBufferPos) & UART_BUFFER_MASK;
-	if (eventTypeUART == HAL_UART_RXEVENT_IDLE)
+	// if the first number is a 2 then it's a preset write
+	else if (SPI_RX[offset] == ReceivingPreset)
 	{
-		UART_buffer_parse(sizeMinusPosition);
-	}
-	else if (eventTypeUART == HAL_UART_RXEVENT_TC)
-	{
+		//got a new preset to write to memory
+		 //HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_7);
 
-		UART_buffer_parse(sizeMinusPosition);
+		 //if you aren't already writing a preset to memory, start the process
+		 if (writingState != ReceivingPreset)
+		 {
+			 writingState = ReceivingPreset; // set the flag to let the mcu know that a preset write is in progress
+			 diskBusy = 1;
+			 audioMasterLevel = 0.0f;
+			 //write the raw data as a preset number on the SD card
+			 bufferPos = 0;
+		 }
+		 presetNumberToSave = SPI_RX[offset + 1];
+		 uint8_t currentByte = offset+2; // first number says what it is 2nd number says which number it is
+
+		 for (int i = 0; i < 14; i++)
+		 {
+			 buffer[bufferPos++] = SPI_RX[currentByte + i];
+
+		 }
+		 //HAL_GPIO_WritePin(GPIOC, GPIO_PIN_7, GPIO_PIN_RESET);
+	}
+	else if (SPI_RX[offset] == ReceivingTuning)
+	{
+		//if you aren't already writing a tuning to memory, start the process
+		 if (writingState != ReceivingTuning)
+		 {
+			 writingState = ReceivingTuning; // set the flag to let the mcu know that a tuning write is in progress
+			 diskBusy = 1;
+			 audioMasterLevel = 0.0f;
+			 //write the raw data as a tuning number on the SD card
+			 bufferPos = 0;
+		 }
+		 tuningNumberToSave = SPI_RX[offset + 1];
+		 uint8_t currentByte = offset+2; // first number says what it is 2nd number says which number it is
+
+		 for (int i = 0; i < 14; i++)
+		 {
+			 buffer[bufferPos++] = SPI_RX[currentByte + i];
+
+		 }
+	}
+	else if (SPI_RX[offset] == ReceivingEnd)
+	{
+		if(writingState == ReceivingPreset)
+		{
+			 writingState = 0;
+			 presetNumberToLoad = presetNumberToSave;
+			 /* Parse into Audio Params */
+			 presetWaitingToParse = bufferPos;
+			 presetWaitingToWrite = bufferPos;
+		} else if (writingState == ReceivingTuning)
+		{
+			writingState = 0;
+			if (tuningNumberToSave == 0)
+			{
+				return;
+			}
+			tuningNumberToLoad = tuningNumberToSave;
+			tuningWaitingToParse = bufferPos;
+			tuningWaitingToWrite = bufferPos;
+		}
 	}
 
-	else if (eventTypeUART == HAL_UART_RXEVENT_HT)
+
+	else if (SPI_RX[offset] == LoadingTuning)
 	{
-		UART_buffer_parse(sizeMinusPosition);
+		uint8_t loadNumber = SPI_RX[offset+1];
+		if (loadNumber == 0)
+		{
+			for (int i = 0; i < 128; i++)
+			{
+				fractionalMidi[i] =  (float)i; //12-TET
+			}
+		}
+		if (loadNumber < MAX_NUM_TUNINGS)
+		{
+			tuningNumberToLoad = loadNumber;
+			whichTuningToSendName = loadNumber;
+			tuningWaitingToLoad = 1;
+		}
 	}
 #endif
+
+	//if (sendPresetName)
+	{
+		SPI_TX[offset] = 253; //special byte that says this is a preset name;
+		SPI_TX[offset+1] = whichPresetToSendName;
+		SPI_TX[offset+2] = presetNamesArray[whichPresetToSendName][0];
+		SPI_TX[offset+3] = presetNamesArray[whichPresetToSendName][1];
+		SPI_TX[offset+4] = presetNamesArray[whichPresetToSendName][2];
+		SPI_TX[offset+5] = presetNamesArray[whichPresetToSendName][3];
+		SPI_TX[offset+6] = presetNamesArray[whichPresetToSendName][4];
+		SPI_TX[offset+7] = presetNamesArray[whichPresetToSendName][5];
+		SPI_TX[offset+8] = presetNamesArray[whichPresetToSendName][6];
+		SPI_TX[offset+9] = presetNamesArray[whichPresetToSendName][7];
+		SPI_TX[offset+10] = presetNamesArray[whichPresetToSendName][8];
+		SPI_TX[offset+11] = presetNamesArray[whichPresetToSendName][9];
+		SPI_TX[offset+12] = presetNamesArray[whichPresetToSendName][10];
+		SPI_TX[offset+13] = presetNamesArray[whichPresetToSendName][11];
+		SPI_TX[offset+14] = presetNamesArray[whichPresetToSendName][12];
+		SPI_TX[offset+15] = presetNamesArray[whichPresetToSendName][13];
+		whichPresetToSendName = (whichPresetToSendName + 1) % MAX_NUM_PRESETS;
+	}
+
+#if 0
+	else
+	{
+		SPI_TX[offset] = 254; //special byte that says this is a tuning name;
+		SPI_TX[offset+1] = whichTuningToSendName;
+		SPI_TX[offset+2] = tuningNamesArray[whichTuningToSendName][0];
+		SPI_TX[offset+3] = tuningNamesArray[whichTuningToSendName][1];
+		SPI_TX[offset+4] = tuningNamesArray[whichTuningToSendName][2];
+		SPI_TX[offset+5] = tuningNamesArray[whichTuningToSendName][3];
+		SPI_TX[offset+6] = tuningNamesArray[whichTuningToSendName][4];
+		SPI_TX[offset+7] = tuningNamesArray[whichTuningToSendName][5];
+		SPI_TX[offset+8] = tuningNamesArray[whichTuningToSendName][6];
+		SPI_TX[offset+9] = tuningNamesArray[whichTuningToSendName][7];
+		SPI_TX[offset+10] = tuningNamesArray[whichTuningToSendName][8];
+		SPI_TX[offset+11] = tuningNamesArray[whichTuningToSendName][9];
+		SPI_TX[offset+12] = tuningNamesArray[whichTuningToSendName][10];
+		SPI_TX[offset+13] = tuningNamesArray[whichTuningToSendName][11];
+		SPI_TX[offset+14] = tuningNamesArray[whichTuningToSendName][12];
+		SPI_TX[offset+15] = tuningNamesArray[whichTuningToSendName][13];
+		whichTuningToSendName = (whichTuningToSendName + 1) % MAX_NUM_TUNINGS;
+	}
+	sendPresetName = !sendPresetName;
+#endif
+
 }
 
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+
+
+void  __ATTR_ITCMRAM HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
 {
-	UART_buffer_parse(1);
+	handleSPI(SPI_FRAME_SIZE);
 }
 
-void HAL_UART_RxHalfCpltCallback(UART_HandleTypeDef *huart)
+void __ATTR_ITCMRAM HAL_SPI_TxRxHalfCpltCallback(SPI_HandleTypeDef *hspi)
 {
-	UART_buffer_parse(0);
+	handleSPI(0);
 }
-
 
 /* USER CODE END 4 */
 

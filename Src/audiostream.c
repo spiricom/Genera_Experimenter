@@ -18,8 +18,8 @@
 #include "gpio.h"
 
 #include "tim.h"
-#include "usbh_MIDI.h"
-#include "MIDI_application.h"
+//#include "usbh_MIDI.h"
+//#include "MIDI_application.h"
 #include "synth.h"
 
 //the audio buffers are put in the D2 RAM area because that is a memory location that the DMA has access to.
@@ -39,12 +39,12 @@ int32_t currentKnobFocus = 0;
 HAL_StatusTypeDef transmit_status;
 HAL_StatusTypeDef receive_status;
 
-
+float bendRangeMultiplier = 0.002929866324849f; //default to divide by 48
 uint32_t codecReady = 0;
 
 uint32_t frameCounter = 0;
 uint32_t bendData = 8192;
-
+float bend = 0.0f;
 
 volatile uint32_t newPluck = 0 ;
 
@@ -167,6 +167,33 @@ float FORCE_INLINE mtofTableLookup(float tempMIDI)
 	return ((freqToSmooth1 * (1.0f - tempIndexF)) + (freqToSmooth2 * tempIndexF));
 }
 
+void __ATTR_ITCMRAM cStack_init(cStack* stack)
+{
+    stack->writeCnt = 0;
+    stack->readCnt = 0;
+    for (int i = 0; i < 64; i++)
+    {
+        stack->buffer[i][0] = -1;
+        stack->buffer[i][1] = -1;
+        stack->buffer[i][2] = -1;
+    }
+}
+void __ATTR_ITCMRAM cStack_push(cStack* stack, uint8_t val, uint8_t val1, uint8_t val2)
+{
+    stack->buffer[stack->writeCnt][0] = val;
+    stack->buffer[stack->writeCnt][1] = val1;
+    stack->buffer[stack->writeCnt][2] = val2;
+    stack->writeCnt = (stack->writeCnt + 1 ) & 63;
+}
+
+void __ATTR_ITCMRAM cStack_pop(cStack* stack, uint8_t* output)
+{
+    output[0] = stack->buffer[stack->readCnt][0];
+    output[1] = stack->buffer[stack->readCnt][1];
+    output[2] = stack->buffer[stack->readCnt][2];
+    stack->readCnt = (stack->readCnt + 1) & 63;
+}
+
 void knobTest(int32_t newByte, int32_t currentKnobToTest)
 {
 	/*
@@ -227,7 +254,7 @@ void audioInit(I2C_HandleTypeDef* hi2c, SAI_HandleTypeDef* hsaiOut, SAI_HandleTy
 	initSynth();
 
 
-
+	bendRangeMultiplier = 1.0f / (16383.0f / (96.0f));
 
 
 	//synthInit();
@@ -323,12 +350,31 @@ void audioFrame(uint16_t buffer_offset)
 
 
 		int i;
-
+/*
 		if ((myUSB_FIFO_overflowBit) || (myUSB_FIFO_writePointer > myUSB_FIFO_readPointer))
 		{
 			ProcessReceivedMidiDatas();
 		}
-
+*/
+		//process received midi
+		while(midiStack.readCnt != midiStack.writeCnt)
+		{
+			uint8_t firstByte = midiStack.buffer[midiStack.readCnt][0];
+			int8_t readCount = midiStack.readCnt;
+			if (firstByte == 0x90)
+			{
+				noteOn(midiStack.buffer[readCount][1], midiStack.buffer[readCount][2]);
+			}
+			else if (firstByte == 0xb0)
+			{
+				ctrlInput(midiStack.buffer[readCount][1], midiStack.buffer[readCount][2]);
+			}
+			else if (firstByte == 0xe0)
+			{
+				sendPitchBend(midiStack.buffer[readCount][1], midiStack.buffer[readCount][2]);
+			}
+			midiStack.readCnt = (midiStack.readCnt + 1) & 63;
+		}
 		processKnobs();
 		processButtons();
 		audioFrameSynth(buffer_offset);
@@ -590,6 +636,16 @@ void pitchBend( int data)
 {
 	bendData = data;
 }
+
+
+void  sendPitchBend(uint8_t value, uint8_t ctrl)
+{
+	int bendInt = value + (ctrl << 7);
+	bendInt = bendInt - 8192;
+	bend = bendInt * bendRangeMultiplier; //by default, divide by (16383 / 96 semitones)
+
+}
+
 void sustainOn()
 
 {

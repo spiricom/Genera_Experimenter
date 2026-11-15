@@ -674,11 +674,11 @@ float audioTickSynth()
 		switch (moduleArray[i].type)
 		{
 			case ModuleTypeOscModule:
-				tOscModule_setInputNote ((tOscModule)moduleArray[i].module, voiceMIDIPitch);
+				tOscModule_setInputNote ((tOscModule)moduleArray[i].module, voiceMIDIPitch+bend);
 				tOscModule_tick((tOscModule)moduleArray[i].module);
 				break;
 			case ModuleTypeFilterModule:
-				tFiltModule_setParameter((tFiltModule)moduleArray[i].module, FiltMidiPitch, voiceMIDIPitch);
+				tFiltModule_setParameter((tFiltModule)moduleArray[i].module, FiltMidiPitch, voiceMIDIPitch+bend);
 				tFiltModule_tick((tFiltModule)moduleArray[i].module);
 				break;
 			case ModuleTypeEnvModule:
@@ -700,7 +700,7 @@ float audioTickSynth()
 				tSimpleEnvModule_tick((tSimpleEnvModule)moduleArray[i].module);
 				break;
 			case ModuleTypeSineModule:
-				tSineModule_setParameter((tSineModule)moduleArray[i].module, SinePitch, voiceMIDIPitch / 127.0f);
+				tSineModule_setParameter((tSineModule)moduleArray[i].module, SinePitch, (voiceMIDIPitch+bend) / 127.0f);
 				tSineModule_tick((tSineModule)moduleArray[i].module);
 				break;
 			case ModuleTypeSoftClipModule:

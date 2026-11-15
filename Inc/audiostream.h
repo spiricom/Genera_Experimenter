@@ -104,11 +104,11 @@ void toggleSustain();
 void ctrlInput(int ctrl, int value);
 float mtofTableLookup(float tempMIDI);
 float dbToATableLookup(float in);
-
+void  sendPitchBend(uint8_t value, uint8_t ctrl);
 extern volatile uint8_t knobFrozen[20];
 extern tExpSmooth knobSmoothers[20];
 extern uint32_t resetStringInputs;
-
+extern float bend;
 extern float sourceValues[NUM_SOURCES][NUM_STRINGS_PER_BOARD];
 extern uint8_t lfoOn[NUM_LFOS];
 extern uint8_t envOn[NUM_ENV];
