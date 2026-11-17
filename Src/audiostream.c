@@ -220,17 +220,18 @@ void knobTest(int32_t newByte, int32_t currentKnobToTest)
 float knobArray[16];
 void processKnobs()
 {
+	/*
 	for (int i = 0; i < 8; i++)
 	{
 		int32_t myByte = ccIn[i] << 1;
 		knobTest(myByte, i);
 	}
-
-	for (int i = 8; i < 14; i++)
+*/
+	for (int i = 0; i < 6; i++)
 	{
-		int32_t myByte = ADC_values[i-8] >> 8;
-		knobArray[i-8] = myByte * 0.003921568627451f;
-		knobTest(myByte, i);
+		int32_t myByte = ADC_values[i] >> 8;
+		knobArray[i + 6] = myByte * 0.003921568627451f;
+		knobTest(myByte, i + 6);
 	}
 }
 
@@ -666,24 +667,39 @@ void ctrlInput(int ctrl, int value)
 	switch(ctrl)
 	{
 		case 9:
-			knobArray[6] = value * 0.00787402f;
+			knobArray[2] = value * 0.00787402f;
 			myByte = value << 1;
-			knobTest(myByte, 6);
+			knobTest(myByte, 2);
 			break;
 		case 10:
-			knobArray[7] = value * 0.00787402f;
+			knobArray[3] = value * 0.00787402f;
 			myByte = value << 1;
-			knobTest(myByte, 7);
+			knobTest(myByte, 3);
 			break;
 		case 11:
-			knobArray[8] = value * 0.00787402f;
+			knobArray[0] = value * 0.00787402f;
 			myByte = value << 1;
-			knobTest(myByte, 8);
+			knobTest(myByte, 0);
 			break;
 		case 12:
-			knobArray[9] = value * 0.00787402f;
+			knobArray[1] = value * 0.00787402f;
 			myByte = value << 1;
-			knobTest(myByte, 9);
+			knobTest(myByte, 1);
+			break;
+		case 13:
+			knobArray[4] = value * 0.00787402f;
+			myByte = value << 1;
+			knobTest(myByte, 4);
+			break;
+		case 14:
+			float valueScaled = value * 3.0f;
+			if (valueScaled > 127.0f)
+			{
+				valueScaled = 127.0f;
+			}
+			knobArray[5] = valueScaled * 0.00787402f;
+			myByte = value << 1;
+			knobTest(myByte, 5);
 			break;
 		default:
 			break;
