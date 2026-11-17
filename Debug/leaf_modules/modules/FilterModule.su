@@ -4,10 +4,10 @@
 /Users/josnyder/dev/lm/modules/FilterModule.cpp:84:6:tFiltModule_setRes	24	static
 /Users/josnyder/dev/lm/modules/FilterModule.cpp:149:13:tFiltModule_resetNonlinearState	96	static
 /Users/josnyder/dev/lm/modules/FilterModule.cpp:214:6:tFiltModule_initToPool	48	static
-/Users/josnyder/dev/lm/modules/FilterModule.cpp:341:6:tFiltModule_free	24	static
-/Users/josnyder/dev/lm/modules/FilterModule.cpp:405:6:tFiltModule_tick	32	static
-/Users/josnyder/dev/lm/modules/FilterModule.cpp:488:6:tFiltModule_setParameter	24	static
-/Users/josnyder/dev/lm/modules/FilterModule.cpp:527:6:tFiltModule_setFreq	16	static
-/Users/josnyder/dev/lm/modules/FilterModule.cpp:564:6:tFiltModule_setMix	16	static
-/Users/josnyder/dev/lm/modules/FilterModule.cpp:569:6:tFiltModule_setType	16	static
-/Users/josnyder/dev/lm/modules/FilterModule.cpp:665:6:tFiltModule_setSampleRate	16	static
+/Users/josnyder/dev/lm/modules/FilterModule.cpp:342:6:tFiltModule_free	24	static
+/Users/josnyder/dev/lm/modules/FilterModule.cpp:406:6:tFiltModule_tick	32	static
+/Users/josnyder/dev/lm/modules/FilterModule.cpp:489:6:tFiltModule_setParameter	24	static
+/Users/josnyder/dev/lm/modules/FilterModule.cpp:528:6:tFiltModule_setFreq	16	static
+/Users/josnyder/dev/lm/modules/FilterModule.cpp:565:6:tFiltModule_setMix	16	static
+/Users/josnyder/dev/lm/modules/FilterModule.cpp:570:6:tFiltModule_setType	16	static
+/Users/josnyder/dev/lm/modules/FilterModule.cpp:666:6:tFiltModule_setSampleRate	16	static

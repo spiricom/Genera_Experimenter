@@ -109,10 +109,7 @@ extern volatile uint8_t knobFrozen[20];
 extern tExpSmooth knobSmoothers[20];
 extern uint32_t resetStringInputs;
 extern float bend;
-extern float sourceValues[NUM_SOURCES][NUM_STRINGS_PER_BOARD];
-extern uint8_t lfoOn[NUM_LFOS];
-extern uint8_t envOn[NUM_ENV];
-extern uint8_t oscOn[NUM_OSC];
+
 extern uint8_t noiseOn;
 extern float oscAmpMult;
 extern float oscAmpMultArray[4];
@@ -122,7 +119,7 @@ extern uint32_t frameLoadOverCount;
 extern float masterVolFromBrain;
 extern float masterVolFromBrainForSynth;
 extern float volumePedal;
-extern volatile float stringMIDIPitches[NUM_STRINGS_PER_BOARD];
+
 extern float knobScaled[20];
 extern volatile uint8_t knobFrozen[20];
 extern float pedalScaled[10];
@@ -135,6 +132,7 @@ extern int32_t writeButtonFlag;
 extern int32_t writeActionFlag;
 extern uint32_t bendData;
 extern float mtofTable[MTOF_TABLE_SIZE]__ATTR_RAM_D2;
+extern float knobArray[16];
 
 extern float atoDbTable[ATODB_TABLE_SIZE]__ATTR_RAM_D2;
 extern float dbtoATable[DBTOA_TABLE_SIZE]__ATTR_RAM_D2;

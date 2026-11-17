@@ -55,16 +55,8 @@ BOOL bufferCleared = TRUE;
 uint32_t retrigMode = 1;
 uint32_t retrigHappened = 0;
 
-float mtofTable[MTOF_TABLE_SIZE]__ATTR_RAM_D2;
-
-float atoDbTable[ATODB_TABLE_SIZE]__ATTR_RAM_D2;
-float dbtoATable[DBTOA_TABLE_SIZE]__ATTR_RAM_D2;
 
 
-float atodbTableScalar;
-float atodbTableOffset;
-float dbtoaTableScalar;
-float dbtoaTableOffset;
 
 uint32_t ccIn[8];
 volatile uint8_t knobFrozen[20];
@@ -100,8 +92,7 @@ float volumePedal  = 0.0f;
 float masterVolFromBrain = 0.5f;
 float masterVolFromBrainForSynth = 0.25f;
 
-volatile float stringMIDIPitches[NUM_STRINGS_PER_BOARD];
-volatile float prevStringMIDIPitches[NUM_STRINGS_PER_BOARD];
+
 float knobScaled[20];
 volatile uint8_t knobFrozen[20];
 float pedalScaled[10];
@@ -116,6 +107,7 @@ void LEAF_myError(LEAF* const, LEAFErrorType theError)
 {
 	errorTypes = theError;
 }
+#if 0
 static float FORCE_INLINE aToDbTableLookup(float in)
 {
     in = fastabsf(in);
@@ -129,6 +121,7 @@ static float FORCE_INLINE aToDbTableLookup(float in)
     float alpha = floatIndex - (float)inAmpIndex;
     return ((atoDbTable[inAmpIndex] * (1.0f - alpha)) + (atoDbTable[inAmpIndexPlusOne] * alpha));
 }
+
 
 static float FORCE_INLINE aToDbTableLookupFast(float in)
 {
@@ -166,7 +159,7 @@ float FORCE_INLINE mtofTableLookup(float tempMIDI)
 	float freqToSmooth2 = mtofTable[(tempIndexI + 1) & 32767];
 	return ((freqToSmooth1 * (1.0f - tempIndexF)) + (freqToSmooth2 * tempIndexF));
 }
-
+#endif
 void __ATTR_ITCMRAM cStack_init(cStack* stack)
 {
     stack->writeCnt = 0;
@@ -224,6 +217,7 @@ void knobTest(int32_t newByte, int32_t currentKnobToTest)
 	*/
 }
 
+float knobArray[16];
 void processKnobs()
 {
 	for (int i = 0; i < 8; i++)
@@ -232,9 +226,10 @@ void processKnobs()
 		knobTest(myByte, i);
 	}
 
-	for (int i = 8; i < 12; i++)
+	for (int i = 8; i < 14; i++)
 	{
 		int32_t myByte = ADC_values[i-8] >> 8;
+		knobArray[i-8] = myByte * 0.003921568627451f;
 		knobTest(myByte, i);
 	}
 }
@@ -667,31 +662,30 @@ void toggleSustain()
 
 void ctrlInput(int ctrl, int value)
 {
+	int32_t myByte = 0;
 	switch(ctrl)
 	{
-		case 74:
-			ccIn[0] = value;
-			break;
-		case 71:
-			ccIn[1] = value;
-			break;
-		case 5:
-			ccIn[2] = value;
-			break;
-		case 84:
-			ccIn[3] = value;
-			break;
-		case 78:
-			ccIn[4] = value;
-			break;
-		case 76:
-			ccIn[5] = value;
-			break;
-		case 77:
-			ccIn[6] = value;
+		case 9:
+			knobArray[6] = value * 0.00787402f;
+			myByte = value << 1;
+			knobTest(myByte, 6);
 			break;
 		case 10:
-			ccIn[7] = value;
+			knobArray[7] = value * 0.00787402f;
+			myByte = value << 1;
+			knobTest(myByte, 7);
+			break;
+		case 11:
+			knobArray[8] = value * 0.00787402f;
+			myByte = value << 1;
+			knobTest(myByte, 8);
+			break;
+		case 12:
+			knobArray[9] = value * 0.00787402f;
+			myByte = value << 1;
+			knobTest(myByte, 9);
+			break;
+		default:
 			break;
 
 	}

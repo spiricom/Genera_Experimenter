@@ -57,6 +57,7 @@ leaf_modules/processors/funcmaps.o: \
  /Users/josnyder/dev/lm/modules/SampleAndHoldModule.h \
  /Users/josnyder/dev/lm/modules/SimpleEnvModule.h \
  /Users/josnyder/dev/lm/modules/ADEnvModule.h \
+ /Users/josnyder/dev/lm/modules/ControlModule.h \
  /Users/josnyder/dev/lm/processors/defs.h
 /Users/josnyder/dev/lm/processors/funcmaps.cpp:
 /Users/josnyder/dev/lm/processors/funcmaps.h:
@@ -115,4 +116,5 @@ leaf_modules/processors/funcmaps.o: \
 /Users/josnyder/dev/lm/modules/SampleAndHoldModule.h:
 /Users/josnyder/dev/lm/modules/SimpleEnvModule.h:
 /Users/josnyder/dev/lm/modules/ADEnvModule.h:
+/Users/josnyder/dev/lm/modules/ControlModule.h:
 /Users/josnyder/dev/lm/processors/defs.h:

@@ -173,28 +173,7 @@ float loadedKnobParams[20];
 
 uint_fast8_t knobTicked[12];
 
-param params[NUM_PARAMS];
-//mapping mappings[MAX_NUM_MAPPINGS];
-uint8_t numMappings = 0;
 
-uint8_t effectsActive[4] = {0,0,0,0};
-
-filterSetter filterSetters[NUM_FILT];
-lfoSetter lfoSetters[NUM_LFOS];
-effectSetter effectSetters[NUM_EFFECT];
-float defaultScaling = 1.0f;
-
-uint8_t fxPre = 0;
-uint8_t pedalControlsMaster = 0;
-
-#define SCALE_TABLE_SIZE 2048
-float resTable[SCALE_TABLE_SIZE];
-float envTimeTable[SCALE_TABLE_SIZE];
-float lfoRateTable[SCALE_TABLE_SIZE];
-int oscsEnabled[3] = {0,0,0};
-float midiKeyDivisor;
-float midiKeySubtractor;
-uint_fast8_t pedalTicked[10];
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/

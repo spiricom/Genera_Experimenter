@@ -322,6 +322,21 @@
 			<locationURI>PARENT-1-PROJECT_LOC/lm/modules/ADEnvModule.h</locationURI>
 		</link>
 		<link>
+			<name>leaf_modules/modules/ControlModule.c</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/lm/modules/ControlModule.c</locationURI>
+		</link>
+		<link>
+			<name>leaf_modules/modules/ControlModule.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/lm/modules/ControlModule.cpp</locationURI>
+		</link>
+		<link>
+			<name>leaf_modules/modules/ControlModule.h</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/lm/modules/ControlModule.h</locationURI>
+		</link>
+		<link>
 			<name>leaf_modules/modules/DelayModule.c</name>
 			<type>1</type>
 			<locationURI>PARENT-1-PROJECT_LOC/lm/modules/DelayModule.c</locationURI>

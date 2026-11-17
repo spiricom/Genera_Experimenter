@@ -59,7 +59,8 @@ leaf_modules/processors/midi_sysex.o: \
  /Users/josnyder/dev/lm/modules/SineModule.h \
  /Users/josnyder/dev/lm/modules/SampleAndHoldModule.h \
  /Users/josnyder/dev/lm/modules/SimpleEnvModule.h \
- /Users/josnyder/dev/lm/modules/ADEnvModule.h
+ /Users/josnyder/dev/lm/modules/ADEnvModule.h \
+ /Users/josnyder/dev/lm/modules/ControlModule.h
 /Users/josnyder/dev/lm/processors/midi_sysex.cpp:
 /Users/josnyder/dev/lm/processors/midi_sysex.h:
 /Users/josnyder/dev/lm/processors/mapping.h:
@@ -120,3 +121,4 @@ leaf_modules/processors/midi_sysex.o: \
 /Users/josnyder/dev/lm/modules/SampleAndHoldModule.h:
 /Users/josnyder/dev/lm/modules/SimpleEnvModule.h:
 /Users/josnyder/dev/lm/modules/ADEnvModule.h:
+/Users/josnyder/dev/lm/modules/ControlModule.h:

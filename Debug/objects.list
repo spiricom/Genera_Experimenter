@@ -91,6 +91,7 @@
 "./leaf/Src/leaf-vocal.o"
 "./leaf/Src/leaf.o"
 "./leaf_modules/modules/ADEnvModule.o"
+"./leaf_modules/modules/ControlModule.o"
 "./leaf_modules/modules/DelayModule.o"
 "./leaf_modules/modules/EnvModule.o"
 "./leaf_modules/modules/FilterModule.o"

@@ -6,4 +6,4 @@
 /Users/josnyder/dev/lm/modules/ADEnvModule.cpp:41:6:tADEnvModule_setTimeScalingTableLocation	1
 /Users/josnyder/dev/lm/modules/ADEnvModule.cpp:47:6:tADEnvModule_setSampleRate	1
 /Users/josnyder/dev/lm/modules/ADEnvModule.cpp:51:6:tADEnvModule_setParameter	4
-/Users/josnyder/dev/lm/modules/ADEnvModule.cpp:95:6:tADEnvModule_initToPool	2
+/Users/josnyder/dev/lm/modules/ADEnvModule.cpp:95:6:tADEnvModule_initToPool	4

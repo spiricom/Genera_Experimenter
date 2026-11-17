@@ -98,15 +98,14 @@ extern float midiKeyDivisor;
 extern float midiKeySubtractor;
 extern uint8_t effectsActive[4];
 extern volatile uint8_t currentActivePreset;
-#define NUM_PARAMS numParams
-#define MAX_NUM_OLD_MAPPINGS 32
-extern param params[NUM_PARAMS];
+
+
 extern uint_fast8_t knobTicked[12];
 extern uint_fast8_t pedalTicked[10];
 extern uint8_t fxPre;
 extern volatile float audioMasterLevel;
 extern uint8_t numMappings;
-extern mapping mappings[MAX_NUM_OLD_MAPPINGS];
+
 extern volatile uint32_t presetReady;
 extern int32_t volatile prevKnobByte[20];
 extern volatile uint32_t presetWaitingToLoad;

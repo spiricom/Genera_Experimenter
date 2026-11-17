@@ -4,7 +4,7 @@
  *  Created on: Jul 24, 2022
  *      Author: jeffsnyder
  */
-
+#if 0
 #ifndef INC_PARAMETERS_H_
 #define INC_PARAMETERS_H_
 #include "stm32h7xx_hal.h"
@@ -556,6 +556,6 @@ enum ParamNames
  /*!￼￼￼ @} */
 
 typedef enum ParamNames ParamNames;
-
+#endif
 
 #endif /* INC_PARAMETERS_H_ */

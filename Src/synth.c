@@ -20,6 +20,7 @@
 #include "SimpleEnvModule.h"
 #include "SimpleNoiseModule.h"
 #include "SineModule.h"
+#include "ControlModule.h"
 #include "SoftClipModule.h"
 #include "VCAModule.h"
 #include "DelayModule.h"
@@ -209,6 +210,11 @@ void parseFullPreset()
 					tSineModule_free(&moduleArray[i].module);
 				}
 				break;
+			case ModuleTypeControlModule:
+				{
+					tControlModule_free(&moduleArray[i].module);
+				}
+				break;
 			default:
 				break;
 		}
@@ -302,7 +308,7 @@ void parseFullPreset()
 					break;
 				case ModuleTypeStringModule:
 					{
-						tStringModule_initToPool((void **)&moduleArray[currentModuleNumber].module, presetBuffer.data.fullstate.modules[i].params, presetBuffer.data.fullstate.modules[i].uuid, &largePool);
+						tStringModule_initToPool((void **)&moduleArray[currentModuleNumber].module, presetBuffer.data.fullstate.modules[i].params, presetBuffer.data.fullstate.modules[i].uuid, &mediumPool);
 						moduleArray[currentModuleNumber++].type = ModuleTypeStringModule;
 					}
 					break;
@@ -322,6 +328,12 @@ void parseFullPreset()
 					{
 						tSineModule_init((void **)&moduleArray[currentModuleNumber].module, presetBuffer.data.fullstate.modules[i].params, presetBuffer.data.fullstate.modules[i].uuid, &leaf);
 						moduleArray[currentModuleNumber++].type = ModuleTypeSineModule;
+					}
+					break;
+				case ModuleTypeControlModule:
+					{
+						tControlModule_init((void **)&moduleArray[currentModuleNumber].module, presetBuffer.data.fullstate.modules[i].params, presetBuffer.data.fullstate.modules[i].uuid, &leaf);
+						moduleArray[currentModuleNumber++].type = ModuleTypeControlModule;
 					}
 					break;
 				default:
@@ -563,15 +575,15 @@ void initSynth()
     if (leaf.mtofTable == NULL)
     {
     	tLookupTable_create(&mediumPool, &leaf.mtofTable);
-    	tLookupTable_init (&leaf, leaf.mtofTable, 0.f, 0.f, 0.f, 16384);
-    	LEAF_generate_mtof (leaf.mtofTable->table, 0, LEAF_MODULE_MAX_MIDI_NOTE, 16384);
+    	tLookupTable_init (&leaf, leaf.mtofTable, 0.f, 0.f, 0.f, 2048);
+    	LEAF_generate_mtof (leaf.mtofTable->table, 0, LEAF_MODULE_MAX_MIDI_NOTE, 2048);
     }
 
     if (leaf.ftomTable == NULL)
     {
     	tLookupTable_create(&mediumPool, &leaf.ftomTable);
-    	tLookupTable_init (&leaf, leaf.ftomTable, 0.f, 0.f, 0.f, 16384);
-    	LEAF_generate_ftom (leaf.ftomTable->table, 0.f, 20000.0f, 16384);
+    	tLookupTable_init (&leaf, leaf.ftomTable, 0.f, 0.f, 0.f, 2048);
+    	LEAF_generate_ftom (leaf.ftomTable->table, 0.f, 20000.0f, 2048);
     }
 
     if (leaf.gainAmpTable == NULL)
@@ -599,7 +611,7 @@ void initSynth()
     if (leaf.filtFreqTable == NULL)
     {
     	tLookupTable_create(&mediumPool, &leaf.filtFreqTable);
-    	tLookupTable_init (&leaf, leaf.filtFreqTable, 0.0f, 20000.f, 1000.f, 16384);
+    	tLookupTable_init (&leaf, leaf.filtFreqTable, 0.0f, 20000.f, 1000.f, 1024);
     }
 /*
     if(leaf.delayTimeTable == NULL)
@@ -700,7 +712,7 @@ float audioTickSynth()
 				tSimpleEnvModule_tick((tSimpleEnvModule)moduleArray[i].module);
 				break;
 			case ModuleTypeSineModule:
-				tSineModule_setParameter((tSineModule)moduleArray[i].module, SinePitch, (voiceMIDIPitch+bend) / 127.0f);
+				tSineModule_setParameter((tSineModule)moduleArray[i].module, SinePitch, (voiceMIDIPitch+bend) * 0.00787402f);
 				tSineModule_tick((tSineModule)moduleArray[i].module);
 				break;
 			case ModuleTypeSoftClipModule:
@@ -710,6 +722,8 @@ float audioTickSynth()
 				tDelayModule_tick((tDelayModule)moduleArray[i].module);
 				break;
 			case ModuleTypeStringModule:
+				tStringModule_setSlidePosition((tStringModule)moduleArray[i].module, bend);
+				tStringModule_setParameter ((tStringModule)moduleArray[i].module, StringMIDIPitch, (voiceMIDIPitch+bend) * 0.00787402f);
 				tStringModule_tick((tStringModule)moduleArray[i].module);
 				break;
 			case ModuleTypeVCAModule:
@@ -717,6 +731,11 @@ float audioTickSynth()
 				break;
 			case ModuleTypeADEnvModule:
 				tADEnvModule_tick((tADEnvModule)moduleArray[i].module);
+				break;
+			case ModuleTypeControlModule:
+				float myCCValue = knobArray[tControlModule_getCCNum((tControlModule)moduleArray[i].module)];
+		        tControlModule_setParameter((tControlModule)moduleArray[i].module, ControlCCValue, myCCValue);
+				tControlModule_tick((tControlModule)moduleArray[i].module);
 				break;
 			default:
 				break;

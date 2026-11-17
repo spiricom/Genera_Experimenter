@@ -1,0 +1,7 @@
+/Users/josnyder/dev/lm/modules/ControlModule.cpp:11:6:tControlModule_init	24	static
+/Users/josnyder/dev/lm/modules/ControlModule.cpp:16:6:tControlModule_free	24	static
+/Users/josnyder/dev/lm/modules/ControlModule.cpp:22:6:tControlModule_tick	24	static
+/Users/josnyder/dev/lm/modules/ControlModule.cpp:31:6:tControlModule_setSampleRate	16	static
+/Users/josnyder/dev/lm/modules/ControlModule.cpp:36:9:tControlModule_getCCNum	16	static
+/Users/josnyder/dev/lm/modules/ControlModule.cpp:41:6:tControlModule_setParameter	24	static
+/Users/josnyder/dev/lm/modules/ControlModule.cpp:70:6:tControlModule_initToPool	40	static
