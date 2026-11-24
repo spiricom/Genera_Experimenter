@@ -111,6 +111,8 @@ void initModuleArraySize(ModuleType type, int size)
 }
 
 ModuleHeader* eventListenerList[MAX_NUM_MODULES];
+volatile ModuleHeader genericTestModule;
+volatile tMappingSmall testMapping;
 moduleHandle moduleArray[MAX_NUM_MODULES];
 tMapping* mappingArray[MAX_NUM_MAPPINGS];
 tAudioConnectionHardware audioConnectionArray[MAX_NUM_AUDIO_CONNECTIONS];
@@ -126,11 +128,13 @@ void parseFullPreset()
 {
 	//clear previous preset
 	presetReady = 0;
-	if (masterEnvInitalized)
+
+	for (int i = numModulationMappings-1; i >= 0; i--)
 	{
-		tEnvModule_free((void **)&masterEnv);
+		tMapping_free(&mappingArray[i]);
 	}
-	for (int i = 0; i < numModulesToTick; i++)
+
+	for (int i = numModulesToTick-1; i >= 0; i--)
 	{
 		switch (moduleArray[i].type)
 		{
@@ -219,9 +223,9 @@ void parseFullPreset()
 				break;
 		}
 	}
-	for (int i = 0; i < numModulationMappings; i++)
+	if (masterEnvInitalized)
 	{
-		tMapping_free(&mappingArray[i]);
+		tEnvModule_free((void **)&masterEnv);
 	}
 	numTerminalOutputs = 0;
 	numEventListeners = 0;
@@ -278,7 +282,7 @@ void parseFullPreset()
 					break;
 				case ModuleTypeDelayModule:
 					{
-						tDelayModule_initToPool((void **)&moduleArray[currentModuleNumber].module, presetBuffer.data.fullstate.modules[i].params, presetBuffer.data.fullstate.modules[i].uuid, &largePool);
+						tDelayModule_initToPool((void **)&moduleArray[currentModuleNumber].module, presetBuffer.data.fullstate.modules[i].params, presetBuffer.data.fullstate.modules[i].uuid, &mediumPool);
 						moduleArray[currentModuleNumber++].type = ModuleTypeDelayModule;
 					}
 					break;
@@ -421,7 +425,8 @@ void parseFullPreset()
 				{
 
 					genericModule* tempMod = (genericModule*) moduleArray[j].module;
-
+					genericTestModule = tempMod->header;
+					testMapping = currentMapping;
 					if (tempMod->header.uniqueID == currentMapping.dUuid)
 					{
 						//found it!
@@ -492,7 +497,8 @@ void parseFullPreset()
 					{
 
 						genericModule* tempMod = (genericModule*) moduleArray[j].module;
-
+						genericTestModule = tempMod->header;
+						testMapping = currentMapping;
 						if (tempMod->header.uniqueID == currentMapping.dUuid)
 						{
 							//found it!

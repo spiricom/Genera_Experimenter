@@ -331,6 +331,7 @@ int main(void)
 
 
   // Emulated EEPROM Init
+  /*
   HAL_FLASH_Unlock();
   if( EE_Init() != EE_OK)
   {
@@ -344,7 +345,7 @@ int main(void)
 		Error_Handler();
 	}
   }
-
+*/
   CycleCounterInit();
 
   //pull reset pin on audio codec low to make sure it's stable
@@ -377,18 +378,18 @@ int main(void)
     HAL_Delay(10);
 
 
-  if (VarDataTab < MAX_NUM_PRESETS) //make sure the stored data is a number not past the number of available presets
+  //if (VarDataTab < MAX_NUM_PRESETS) //make sure the stored data is a number not past the number of available presets
   {
-  	  currentPreset = VarDataTab; //if it's good, start at that remembered preset number
+  	  //currentPreset = VarDataTab; //if it's good, start at that remembered preset number
   }
-  else
+  //else
   {
   	  currentPreset = 0; //if the data is messed up for some reason, just initialize at the first preset (preset 0)
   }
   getPresetNamesFromSDCard();
-  checkForSDCardPreset(currentPreset);
-  presetNumberToLoad = currentPreset;
-  presetWaitingToLoad = 1;
+  //checkForSDCardPreset(currentPreset);
+  //presetNumberToLoad = currentPreset;
+  //presetWaitingToLoad = 1;
 
   audioInit(&hi2c2, &hsai_BlockA1, &hsai_BlockB1);
 

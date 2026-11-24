@@ -692,7 +692,7 @@ void ctrlInput(int ctrl, int value)
 			knobTest(myByte, 4);
 			break;
 		case 14:
-			float valueScaled = value * 3.0f;
+			float valueScaled = value * 1.33684f; //max for bridge sensor is 95 (since the baseline is manually set to 160 and it goes up to 255) -JS
 			if (valueScaled > 127.0f)
 			{
 				valueScaled = 127.0f;

@@ -1,8 +1,11 @@
+/Users/josnyder/dev/LEAF/leaf/./Inc/leaf-math.h:114:25:LEAF_clip	24	static
+/Users/josnyder/dev/LEAF/leaf/./Inc/leaf-math.h:356:21:fasterexpf	16	static
+/Users/josnyder/dev/LEAF/leaf/./Inc/leaf-math.h:894:21:faster_mtof	16	static
 /Users/josnyder/dev/lm/modules/DelayModule.cpp:10:6:tDelayModule_init	24	static
 /Users/josnyder/dev/lm/modules/DelayModule.cpp:26:6:tDelayModule_setDelay	16	static
-/Users/josnyder/dev/lm/modules/DelayModule.cpp:32:6:tDelayModule_setGain	24	static
-/Users/josnyder/dev/lm/modules/DelayModule.cpp:40:6:tDelayModule_initToPool	40	static
-/Users/josnyder/dev/lm/modules/DelayModule.cpp:98:6:tDelayModule_free	24	static
-/Users/josnyder/dev/lm/modules/DelayModule.cpp:106:6:tDelayModule_tick	24	static
-/Users/josnyder/dev/lm/modules/DelayModule.cpp:116:6:tDelayModule_setParameter	24	static
-/Users/josnyder/dev/lm/modules/DelayModule.cpp:132:6:tDelayModule_setSampleRate	16	static
+/Users/josnyder/dev/lm/modules/DelayModule.cpp:32:6:tDelayModule_setGain	16	static
+/Users/josnyder/dev/lm/modules/DelayModule.cpp:39:6:tDelayModule_initToPool	40	static
+/Users/josnyder/dev/lm/modules/DelayModule.cpp:111:6:tDelayModule_free	24	static
+/Users/josnyder/dev/lm/modules/DelayModule.cpp:120:6:tDelayModule_tick	32	static
+/Users/josnyder/dev/lm/modules/DelayModule.cpp:137:6:tDelayModule_setParameter	24	static
+/Users/josnyder/dev/lm/modules/DelayModule.cpp:169:6:tDelayModule_setSampleRate	16	static
