@@ -1,5 +1,5 @@
 /Users/josnyder/dev/lm/modules/SoftClipModule.cpp:11:6:tSoftClipModule_init	24	static
 /Users/josnyder/dev/lm/modules/SoftClipModule.cpp:17:6:tSoftClipModule_free	24	static
 /Users/josnyder/dev/lm/modules/SoftClipModule.cpp:23:6:tSoftClipModule_tick	24	static
-/Users/josnyder/dev/lm/modules/SoftClipModule.cpp:60:6:tSoftClipModule_setParameter	32	static
-/Users/josnyder/dev/lm/modules/SoftClipModule.cpp:106:6:tSoftClipModule_initToPool	40	static
+/Users/josnyder/dev/lm/modules/SoftClipModule.cpp:56:6:tSoftClipModule_setParameter	32	static
+/Users/josnyder/dev/lm/modules/SoftClipModule.cpp:103:6:tSoftClipModule_initToPool	40	static

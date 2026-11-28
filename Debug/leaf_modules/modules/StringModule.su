@@ -3,7 +3,7 @@
 /Users/josnyder/dev/lm/modules/StringModule.cpp:7:6:tStringModule_init	24	static
 /Users/josnyder/dev/lm/modules/StringModule.cpp:12:6:tStringModule_free	24	static
 /Users/josnyder/dev/lm/modules/StringModule.cpp:18:6:tStringModule_initToPool	40	static
-/Users/josnyder/dev/lm/modules/StringModule.cpp:67:6:tStringModule_tick	64	static
-/Users/josnyder/dev/lm/modules/StringModule.cpp:134:6:tStringModule_onNoteOn	24	static
-/Users/josnyder/dev/lm/modules/StringModule.cpp:148:6:tStringModule_setParameter	32	static
-/Users/josnyder/dev/lm/modules/StringModule.cpp:217:6:tStringModule_setSlidePosition	16	static
+/Users/josnyder/dev/lm/modules/StringModule.cpp:68:6:tStringModule_tick	64	static
+/Users/josnyder/dev/lm/modules/StringModule.cpp:135:6:tStringModule_onNoteOn	24	static
+/Users/josnyder/dev/lm/modules/StringModule.cpp:149:6:tStringModule_setParameter	32	static
+/Users/josnyder/dev/lm/modules/StringModule.cpp:218:6:tStringModule_setSlidePosition	16	static
