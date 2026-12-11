@@ -761,12 +761,15 @@ void audioFrameSynth(uint32_t bufferOffset)
 			audioOutBuffer[iplusbuffer + 1] = (int32_t)(outVal * TWO_TO_23);
 		}
 	}
-	for (int i = 0; i < HALF_BUFFER_SIZE; i+=2)
+	else
 	{
-		int iplusbuffer = bufferOffset + i;
-		float outVal = audioTickSynth();
-		audioOutBuffer[iplusbuffer] = (int32_t)(outVal * TWO_TO_23);
-		audioOutBuffer[iplusbuffer + 1] = (int32_t)(outVal * TWO_TO_23);
+		for (int i = 0; i < HALF_BUFFER_SIZE; i+=2)
+		{
+			int iplusbuffer = bufferOffset + i;
+			float outVal = audioTickSynth();
+			audioOutBuffer[iplusbuffer] = (int32_t)(outVal * TWO_TO_23);
+			audioOutBuffer[iplusbuffer + 1] = (int32_t)(outVal * TWO_TO_23);
+		}
 	}
 	uint32_t timeFrame = DWT->CYCCNT - tempCountFrame;
 	frameLoadPercentage = (float)timeFrame * frameMult;
