@@ -1,3 +1,4 @@
+/Users/josnyder/dev/LEAF/leaf/./Inc/leaf-tables.h:131:25:LEAF_interpolateTableLookupFunction	32	static
 /Users/josnyder/dev/lm/modules/EnvModule.cpp:11:6:tEnvModule_init	24	static
 /Users/josnyder/dev/lm/modules/EnvModule.cpp:16:6:tEnvModule_free	24	static
 /Users/josnyder/dev/lm/modules/EnvModule.cpp:22:6:tEnvModule_tick	16	static

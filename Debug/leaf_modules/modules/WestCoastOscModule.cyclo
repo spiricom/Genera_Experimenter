@@ -1,0 +1,9 @@
+/Users/josnyder/dev/LEAF/leaf/./Inc/leaf-tables.h:131:25:LEAF_interpolateTableLookupFunction	2
+/Users/josnyder/dev/LEAF/leaf/./Inc/leaf-math.h:509:21:LEAF_chebyshevT	3
+/Users/josnyder/dev/LEAF/leaf/./Inc/leaf-math.h:515:20:chebyFill	10
+/Users/josnyder/dev/lm/modules/WestCoastOscModule.cpp:12:6:tWCOscModule_init	1
+/Users/josnyder/dev/lm/modules/WestCoastOscModule.cpp:17:6:tWCOscModule_setParameter	8
+/Users/josnyder/dev/lm/modules/WestCoastOscModule.cpp:57:6:tWCOscModule_initToPool	5
+/Users/josnyder/dev/lm/modules/WestCoastOscModule.cpp:114:6:tWCOscModule_free	1
+/Users/josnyder/dev/lm/modules/WestCoastOscModule.cpp:121:6:tWCOscModule_tick	1
+/Users/josnyder/dev/lm/modules/WestCoastOscModule.cpp:138:6:tWCOscModule_setSampleRate	1

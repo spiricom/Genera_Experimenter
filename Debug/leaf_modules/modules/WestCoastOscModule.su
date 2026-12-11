@@ -1,0 +1,9 @@
+/Users/josnyder/dev/LEAF/leaf/./Inc/leaf-tables.h:131:25:LEAF_interpolateTableLookupFunction	32	static
+/Users/josnyder/dev/LEAF/leaf/./Inc/leaf-math.h:509:21:LEAF_chebyshevT	24	static
+/Users/josnyder/dev/LEAF/leaf/./Inc/leaf-math.h:515:20:chebyFill	64	static
+/Users/josnyder/dev/lm/modules/WestCoastOscModule.cpp:12:6:tWCOscModule_init	24	static
+/Users/josnyder/dev/lm/modules/WestCoastOscModule.cpp:17:6:tWCOscModule_setParameter	24	static
+/Users/josnyder/dev/lm/modules/WestCoastOscModule.cpp:57:6:tWCOscModule_initToPool	152	static
+/Users/josnyder/dev/lm/modules/WestCoastOscModule.cpp:114:6:tWCOscModule_free	24	static
+/Users/josnyder/dev/lm/modules/WestCoastOscModule.cpp:121:6:tWCOscModule_tick	16	static
+/Users/josnyder/dev/lm/modules/WestCoastOscModule.cpp:138:6:tWCOscModule_setSampleRate	16	static

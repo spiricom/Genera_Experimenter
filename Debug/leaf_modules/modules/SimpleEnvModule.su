@@ -1,7 +1,8 @@
+/Users/josnyder/dev/LEAF/leaf/./Inc/leaf-tables.h:131:25:LEAF_interpolateTableLookupFunction	32	static
 /Users/josnyder/dev/lm/modules/SimpleEnvModule.cpp:12:6:tSimpleEnvModule_init	24	static
 /Users/josnyder/dev/lm/modules/SimpleEnvModule.cpp:17:6:tSimpleEnvModule_free	24	static
 /Users/josnyder/dev/lm/modules/SimpleEnvModule.cpp:23:6:tSimpleEnvModule_tick	24	static
 /Users/josnyder/dev/lm/modules/SimpleEnvModule.cpp:32:6:tSimpleEnvModule_onNoteOn	32	static
 /Users/josnyder/dev/lm/modules/SimpleEnvModule.cpp:59:6:tSimpleEnvModule_setSampleRate	16	static
 /Users/josnyder/dev/lm/modules/SimpleEnvModule.cpp:63:6:tSimpleEnvModule_setParameter	40	static
-/Users/josnyder/dev/lm/modules/SimpleEnvModule.cpp:132:6:tSimpleEnvModule_initToPool	40	static
+/Users/josnyder/dev/lm/modules/SimpleEnvModule.cpp:146:6:tSimpleEnvModule_initToPool	40	static

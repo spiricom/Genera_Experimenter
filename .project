@@ -562,6 +562,21 @@
 			<locationURI>PARENT-1-PROJECT_LOC/lm/modules/VCAModule.h</locationURI>
 		</link>
 		<link>
+			<name>leaf_modules/modules/WestCoastOscModule.c</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/lm/modules/WestCoastOscModule.c</locationURI>
+		</link>
+		<link>
+			<name>leaf_modules/modules/WestCoastOscModule.cpp</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/lm/modules/WestCoastOscModule.cpp</locationURI>
+		</link>
+		<link>
+			<name>leaf_modules/modules/WestCoastOscModule.h</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/lm/modules/WestCoastOscModule.h</locationURI>
+		</link>
+		<link>
 			<name>leaf_modules/processors/.DS_Store</name>
 			<type>1</type>
 			<locationURI>PARENT-1-PROJECT_LOC/lm/processors/.DS_Store</locationURI>

@@ -107,6 +107,7 @@
 "./leaf_modules/modules/StringModule.o"
 "./leaf_modules/modules/TemplateModule.o"
 "./leaf_modules/modules/VCAModule.o"
+"./leaf_modules/modules/WestCoastOscModule.o"
 "./leaf_modules/processors/event_emitter.o"
 "./leaf_modules/processors/funcmaps.o"
 "./leaf_modules/processors/mapping.o"

@@ -1,3 +1,4 @@
+/Users/josnyder/dev/LEAF/leaf/./Inc/leaf-tables.h:131:25:LEAF_interpolateTableLookupFunction	32	static
 /Users/josnyder/dev/lm/modules/ADEnvModule.cpp:8:6:tADEnvModule_init	24	static
 /Users/josnyder/dev/lm/modules/ADEnvModule.cpp:13:6:tADEnvModule_free	24	static
 /Users/josnyder/dev/lm/modules/ADEnvModule.cpp:20:6:tADEnvModule_tick	24	static
